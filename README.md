@@ -1,42 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Anthony Carhuayalle | Portafolio web
 
-## Getting Started
+Portafolio personal de formación y proyectos de desarrollo web. Mi experiencia en logística y operaciones es el punto de partida para aprender a construir herramientas que resuelvan necesidades de negocio.
 
-First, run the development server:
+**Next.js 15 · React 19 · JavaScript · Tailwind CSS 4 · Framer Motion**
+
+[GitHub](https://github.com/Anthonycs96) · [LinkedIn](https://www.linkedin.com/in/anthony-carhuayalle/)
+
+## Qué encontrarás
+
+- Presentación personal, formación y recorrido profesional.
+- Selección de proyectos públicos con descripción técnica y acceso al código.
+- Interfaz adaptable a móvil y escritorio, tema claro/oscuro y animaciones.
+- Sección de habilidades y contacto.
+
+## Proyectos para explorar
+
+| Proyecto | Qué permite revisar | Código |
+| --- | --- | --- |
+| Restaurante — interfaz | React, rutas, estado compartido y consumo de API | [P-Frontend](https://github.com/Anthonycs96/P-Frontend) |
+| Restaurante — API | Express, MySQL y autenticación JWT | [P-Backend](https://github.com/Anthonycs96/P-Backend) |
+| Juego de reflejos — servidor | Salas de dos jugadores y eventos Socket.IO | [ProyectoVideoJuego](https://github.com/Anthonycs96/ProyectoVideoJuego) |
+
+Los README de cada proyecto detallan sus requisitos y estado de desarrollo.
+
+## Ejecutar en local
+
+Necesitas Node.js compatible con Next.js 15 y npm.
 
 ```bash
+git clone https://github.com/Anthonycs96/miPortafolio.git
+cd miPortafolio
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [localhost:3000](http://localhost:3000). Para compilar y arrancar la versión compilada:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+El contenido principal no requiere base de datos. Las fuentes de Google y los recursos externos necesitan conexión a Internet.
 
-## Learn More
+## Organización
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/app/          Rutas y estructura de la aplicación
+src/components/  Presentación, proyectos, habilidades y contacto
+src/data/        Información de proyectos, habilidades y servicios
+src/styles/      Estilos compartidos
+public/          Recursos estáticos y tarjetas de proyectos
+assets/          Fotografías del portafolio
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La selección de proyectos se mantiene en `src/data/projects.js`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Sobre mí
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-FotoPortada:
-![FotoPortada](./assets/imagen1.jpg)
-
-FotoSobreMi:
-![FotoSobreMi](./assets/imagen2.jpg)
+Soy Anthony, estudiante de Ingeniería en Software con experiencia en logística, monitoreo de flotas y liquidaciones. Busco una oportunidad de entrada al desarrollo web para seguir aprendiendo y aportar mi conocimiento de procesos operativos.
