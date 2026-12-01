@@ -1,5 +1,6 @@
 "use client"
 import Image from 'next/image'
+import journeyPhoto from '../../assets/imagen1.jpg'
 import { motion } from 'framer-motion'
 import { Truck, Code2, GraduationCap, Briefcase, MapPin, ArrowRight } from 'lucide-react'
 
@@ -123,7 +124,7 @@ export default function About() {
                             <div className="relative h-full rounded-2xl overflow-hidden"
                                 style={{ background: 'var(--card-bg)', border: '1px solid var(--border)' }}>
                                 <Image
-                                    src="https://raw.githubusercontent.com/Anthonycs96/miPortafolio/refs/heads/main/assets/imagen1.jpg"
+                                    src={journeyPhoto}
                                     alt="Anthony - Foto profesional"
                                     fill
                                     className="object-cover group-hover:scale-105 transition-transform duration-500"
