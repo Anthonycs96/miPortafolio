@@ -1,7 +1,6 @@
-/* eslint-disable react/no-unescaped-entities */
 "use client"
 import { useState } from 'react'
-import { Mail, Phone, MessageCircle, Github, Navigation } from 'lucide-react'
+import { Mail, Phone, MessageCircle, Github } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 const phoneNumber = '51978488900'
@@ -9,16 +8,16 @@ const phoneNumber = '51978488900'
 const contactItems = [
     {
         icon: <Mail size={18} />,
-        label: 'Email',
+        label: 'Correo',
         value: 'anthonycs.dev@gmail.com',
         href: 'mailto:anthonycs.dev@gmail.com',
-        note: 'Respondo en menos de 24h',
+        note: 'Contacto directo',
     },
     {
         icon: <Phone size={18} />,
         label: 'WhatsApp',
         value: '+51 978 488 900',
-        href: `https://wa.me/${phoneNumber}?text=Vengo de tu pagina ...!`,
+        href: `https://wa.me/${phoneNumber}`,
         note: 'Lima, Perú (GMT-5)',
     },
     {
@@ -42,8 +41,8 @@ export default function Contact() {
     const handleSubmit = (e) => {
         e.preventDefault()
         const { name, message } = form
-        const encoded = encodeURIComponent(`Hola!, soy ${name}\vVengo de tu pagina, ${message}.`)
-        window.open(`https://wa.me/${phoneNumber}?text=${encoded}`, '_blank')
+        const encoded = encodeURIComponent(`Hola, Anthony. Soy ${name.trim()}.\n\n${message.trim()}`)
+        window.open(`https://wa.me/${phoneNumber}?text=${encoded}`, '_blank', 'noopener,noreferrer')
         setSent(true)
         setTimeout(() => setSent(false), 4000)
     }
@@ -60,14 +59,11 @@ export default function Contact() {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-8"
                 >
-                    <span className="chapter-label"><Navigation size={12} />Capítulo IV</span>
                     <h2 className="text-4xl md:text-5xl font-bold" style={{ color: 'var(--text)' }}>
-                        El Próximo{' '}
-                        <span className="text-grad">Destino</span>
+                        Hablemos
                     </h2>
                     <p className="mt-4 text-base max-w-lg mx-auto" style={{ color: 'var(--text-muted)' }}>
-                        Cada gran aventura comienza con un mensaje. ¿Tienes una oportunidad?
-                        ¿Un proyecto? Escríbeme — estoy listo para el próximo capítulo.
+                        Escríbeme para conversar sobre una oportunidad de desarrollo, una colaboración o Movendi GO.
                     </p>
                 </motion.div>
 
@@ -82,13 +78,7 @@ export default function Contact() {
                         className="card rounded-2xl p-8 flex flex-col gap-6"
                     >
                         <div>
-                            <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-                                Hablemos
-                            </h3>
-                            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                                Busco mi primera oportunidad formal como desarrollador.
-                                También disponible para proyectos freelance, prácticas o colaboraciones.
-                            </p>
+                            <h3 className="text-xl font-bold" style={{ color: 'var(--text)' }}>Dónde encontrarme</h3>
                         </div>
 
                         <div className="space-y-3">
@@ -118,14 +108,6 @@ export default function Contact() {
                             ))}
                         </div>
 
-                        {/* Quote */}
-                        <div className="p-4 rounded-xl"
-                            style={{ background: 'var(--accent-sub)', border: '1px solid var(--border)', borderLeft: '3px solid var(--accent)' }}>
-                            <p className="text-xs italic leading-relaxed" style={{ color: 'var(--text-sec)' }}>
-                                {`"Empecé supervisando 40 toneladas en rutas de Lima. Ahora construyo apps. El camino siempre sigue."`}
-                            </p>
-                            <p className="text-[11px] mt-2 font-semibold" style={{ color: 'var(--accent)' }}>{'— Anthony, 2025'}</p>
-                        </div>
                     </motion.div>
 
                     {/* Formulario */}
@@ -145,10 +127,11 @@ export default function Contact() {
                             { id: 'name', label: 'Tu nombre', placeholder: 'Ej: Juan García', type: 'text' },
                         ].map(({ id, label, placeholder, type }) => (
                             <div key={id} className="flex flex-col gap-1.5">
-                                <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                                <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                                     {label}
                                 </label>
                                 <input
+                                    id={id}
                                     type={type}
                                     name={id}
                                     value={form[id] || ''}

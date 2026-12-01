@@ -1,118 +1,137 @@
-"use client";
-import { useState, useEffect } from "react";
-import { Volume2, VolumeX } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { ExternalLink, Music2, X } from 'lucide-react'
+
+const adventureId = 'GDnS0ZUuljc'
+const preferenceKey = 'portfolio-music-video'
+const videoIdPattern = /^[A-Za-z0-9_-]{11}$/
+const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com']
+const watchUrl = id => 'https://www.youtube.com/watch?v=' + id
+
+function getVideoId(value) {
+    const input = value.trim()
+    if (!input) return null
+    try {
+        const url = new URL(input.includes('://') ? input : 'https://' + input)
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) return null
+
+        const [, section, pathId, extra] = url.pathname.split('/')
+        let id
+        if (url.hostname === 'youtu.be' && !pathId) {
+            id = section
+        } else if (youtubeHosts.includes(url.hostname)) {
+            if (url.pathname === '/watch') id = url.searchParams.get('v')
+            if (['shorts', 'live', 'embed'].includes(section) && !extra) id = pathId
+        }
+        return videoIdPattern.test(id ?? '') ? id : null
+    } catch {
+        return null
+    }
+}
 
 export default function AudioPlayer() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const [player, setPlayer] = useState(null);
+    const [open, setOpen] = useState(false)
+    const [videoId, setVideoId] = useState(adventureId)
+    const [link, setLink] = useState('')
+    const [error, setError] = useState('')
+    const trigger = useRef(null)
+    const panel = useRef(null)
 
-  useEffect(() => {
-    if (!window.YT) {
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      document.getElementsByTagName("script")[0].parentNode.insertBefore(
-        tag,
-        document.getElementsByTagName("script")[0]
-      );
-    }
-    window.onYouTubeIframeAPIReady = () => {
-      const p = new window.YT.Player("youtube-player", {
-        height: "0", width: "0",
-        videoId: "GDnS0ZUuljc",
-        playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0 },
-        events: {
-          onReady: (e) => { setPlayer(e.target); e.target.setVolume(30); },
-          onStateChange: (e) => setIsPlaying(e.data === window.YT.PlayerState.PLAYING),
-        },
-      });
-    };
-    return () => { if (player) player.destroy(); };
-  }, []);
-
-  useEffect(() => {
-    const handle = () => {
-      if (!hasInteracted && player) {
-        setHasInteracted(true);
-        player.playVideo();
-      }
-    };
-    window.addEventListener("click", handle);
-    return () => window.removeEventListener("click", handle);
-  }, [hasInteracted, player]);
-
-  const toggle = () => {
-    if (!player) return;
-    isPlaying ? player.pauseVideo() : player.playVideo();
-  };
-
-  return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2, duration: 0.5 }}
-        className="fixed bottom-20 right-4 z-50 md:bottom-6"
-      >
-        <button
-          onClick={toggle}
-          title={isPlaying ? "Pausar música" : "Reproducir música"}
-          className={`glass flex items-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 group ${isPlaying ? "pulse-glow" : ""}`}
-          style={{ boxShadow: '0 4px 20px var(--shadow)' }}
-        >
-          <div>
-            {isPlaying
-              ? <Volume2 size={18} style={{ color: 'var(--accent)' }} className="group-hover:scale-110 transition-transform" />
-              : <VolumeX size={18} style={{ color: 'var(--text-muted)' }} className="group-hover:scale-110 transition-transform" />
+    useEffect(() => {
+        try {
+            const savedId = localStorage.getItem(preferenceKey)
+            if (videoIdPattern.test(savedId ?? '')) {
+                setVideoId(savedId)
+                setLink(watchUrl(savedId))
             }
-          </div>
+        } catch {
+            // El reproductor sigue disponible si el navegador bloquea el almacenamiento.
+        }
+    }, [])
 
-          <AnimatePresence>
-            {isPlaying && (
-              <motion.div
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: "auto" }}
-                exit={{ opacity: 0, width: 0 }}
-                className="flex items-end gap-[3px] h-5 overflow-hidden"
-              >
-                {[1, 2, 3, 4].map((n) => (
-                  <span key={n}
-                    className={`eq-bar-${n} w-[3px] rounded-full`}
-                    style={{ display: "block", minHeight: "4px", background: 'linear-gradient(to top, var(--accent), var(--accent-lt))' }}
-                  />
-                ))}
-              </motion.div>
+    useEffect(() => {
+        if (open) panel.current?.focus()
+    }, [open])
+
+    function close() {
+        setOpen(false)
+        trigger.current?.focus()
+    }
+
+    function selectVideo(id) {
+        setVideoId(id)
+        setLink(id === adventureId ? '' : watchUrl(id))
+        setError('')
+        try {
+            if (id === adventureId) localStorage.removeItem(preferenceKey)
+            else localStorage.setItem(preferenceKey, id)
+        } catch {
+            // La selección de esta visita se conserva en el estado del componente.
+        }
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault()
+        const id = getVideoId(link)
+        if (!id) {
+            setError('Pega el enlace de un video de YouTube o YouTube Music.')
+            return
+        }
+        selectVideo(id)
+    }
+
+    return (
+        <div className="music-widget" onKeyDown={event => { if (event.key === 'Escape' && open) close() }}>
+            <button
+                ref={trigger}
+                type="button"
+                className="music-trigger"
+                title="Música"
+                aria-expanded={open}
+                aria-controls={open ? 'music-panel' : undefined}
+                onClick={() => open ? close() : setOpen(true)}
+            >
+                <Music2 size={17} aria-hidden="true" /> Música
+            </button>
+            {open && (
+                <section className="music-panel" id="music-panel" aria-labelledby="music-heading" ref={panel} tabIndex={-1}>
+                    <div className="music-heading">
+                        <h2 id="music-heading">{videoId === adventureId ? 'Música de aventura' : 'Tu música'}</h2>
+                        <button type="button" aria-label="Cerrar reproductor" onClick={close}><X size={19} /></button>
+                    </div>
+                    <iframe
+                        key={videoId}
+                        title="Reproductor de YouTube"
+                        src={'https://www.youtube.com/embed/' + videoId + '?playsinline=1'}
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allow="encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                    />
+                    <form className="music-form" onSubmit={handleSubmit}>
+                        <label htmlFor="music-url">Enlace de YouTube</label>
+                        <div className="music-fields">
+                            <input
+                                id="music-url"
+                                inputMode="url"
+                                autoComplete="off"
+                                placeholder="https://youtu.be/…"
+                                maxLength={2048}
+                                value={link}
+                                aria-invalid={Boolean(error)}
+                                aria-describedby={error ? 'music-error' : undefined}
+                                onChange={event => { setLink(event.target.value); setError('') }}
+                            />
+                            <button type="submit">Cargar</button>
+                        </div>
+                        {error && <p id="music-error" role="alert">{error}</p>}
+                    </form>
+                    <div className="music-links">
+                        <button type="button" disabled={videoId === adventureId && !link && !error} onClick={() => selectVideo(adventureId)}>Volver a aventura</button>
+                        <a href={watchUrl(videoId)} target="_blank" rel="noopener noreferrer">Abrir en YouTube <ExternalLink size={13} aria-hidden="true" /></a>
+                    </div>
+                </section>
             )}
-          </AnimatePresence>
-
-          <span className="text-xs font-medium hidden sm:inline" style={{ color: 'var(--text-muted)' }}>
-            {isPlaying ? "TheFatRat" : "Música"}
-          </span>
-        </button>
-
-        <div id="youtube-player" className="hidden" />
-      </motion.div>
-
-      {/* Tooltip */}
-      <AnimatePresence>
-        {!hasInteracted && (
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            transition={{ delay: 1.8, duration: 0.4 }}
-            className="fixed bottom-36 right-4 z-50 md:bottom-24 pointer-events-none"
-          >
-            <div className="glass px-4 py-3 rounded-xl shadow-lg max-w-[200px]"
-                style={{ boxShadow: '0 4px 20px var(--shadow)' }}>
-              <p className="text-xs" style={{ color: 'var(--text-sec)' }}>
-                🎵 Toca en cualquier lugar para activar la música del viaje
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
+        </div>
+    )
 }

@@ -1,26 +1,6 @@
 export const skills = [
-    // Backend
-    { name: "Node.js", icon: "📦", level: 40, category: "Backend" },
-    { name: "Express.js", icon: "🚂", level: 38, category: "Backend" },
-    // Frontend
-    { name: "JavaScript", icon: "🟨", level: 42, category: "Frontend" },
-    { name: "Next.js", icon: "▲", level: 40, category: "Frontend" },
-    { name: "React", icon: "⚛️", level: 38, category: "Frontend" },
-    { name: "Tailwind CSS", icon: "🎨", level: 45, category: "Frontend" },
-    // Bases de Datos
-    { name: "MySQL", icon: "🛢️", level: 35, category: "Bases de Datos" },
-    { name: "PostgreSQL", icon: "🐘", level: 28, category: "Bases de Datos" },
-    // Herramientas
-    { name: "Git & GitHub", icon: "🔧", level: 40, category: "Herramientas" },
-    { name: "Postman", icon: "📬", level: 38, category: "Herramientas" },
-    { name: "Linux (Xubuntu)", icon: "🐧", level: 30, category: "Herramientas" },
-    // Metodologías
-    { name: "Scrum", icon: "📋", level: 45, category: "Metodologías" },
-    { name: "Kanban", icon: "🗂️", level: 50, category: "Metodologías" },
-    // Logística (experiencia real)
-    { name: "Gestión de Flotas", icon: "🚛", level: 90, category: "Experiencia" },
-    { name: "Monitoreo GPS", icon: "📡", level: 85, category: "Experiencia" },
-    { name: "Liquidaciones", icon: "📊", level: 75, category: "Experiencia" },
+    { name: 'Frontend', icon: 'Monitor', stack: 'Next.js · React · TypeScript · Tailwind CSS', work: 'Tablas operativas, formularios y vistas adaptadas a escritorio y móvil.' },
+    { name: 'Backend', icon: 'Server', stack: 'NestJS · Fastify · Node.js', work: 'APIs para registrar operaciones y consultar datos según empresa, sede y rol.' },
+    { name: 'Datos', icon: 'Database', stack: 'PostgreSQL · Prisma · SQL', work: 'Modelado de viajes, pedidos y movimientos. Registro de cambios dentro de transacciones.' },
+    { name: 'Operaciones', icon: 'Truck', stack: 'Flotas · GPS · Excel · Liquidaciones', work: 'Recepción de solicitudes, seguimiento de viajes y control de gastos por servicio.' },
 ]
-
-export const skillCategories = ["Frontend", "Backend", "Bases de Datos", "Herramientas", "Metodologías", "Experiencia"]

@@ -8,7 +8,7 @@ export default function Navbar({ dark, onToggleTheme }) {
                 <div className="folio-nav-links">
                     <a href="#movendi-go">Movendi GO</a>
                     <a href="#about" className="folio-desktop-link">Historia</a>
-                    <a href="#skills" className="folio-desktop-link">Habilidades</a>
+                    <a href="#skills" className="folio-desktop-link">Tecnologías</a>
                     <a href="#projects">Proyectos</a>
                     <a href="#contact">Contacto <ArrowUpRight size={13} /></a>
                 </div>

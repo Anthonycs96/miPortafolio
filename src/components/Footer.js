@@ -1,9 +1,9 @@
 import { Map } from 'lucide-react'
 
 const links = [
-    { name: 'La Historia', href: '#about' },
-    { name: 'Arsenal', href: '#skills' },
-    { name: 'Conquistas', href: '#projects' },
+    { name: 'Historia', href: '#about' },
+    { name: 'Tecnologías', href: '#skills' },
+    { name: 'Proyectos', href: '#projects' },
     { name: 'Contacto', href: '#contact' },
 ]
 
@@ -49,7 +49,7 @@ export default function Footer() {
                         <div>
                             <p className="font-bold text-lg text-grad">Anthony Carhuayalle</p>
                             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                                De la logística al código · Estudiante de Ing. en Software
+                                Desarrollo de software · Lima, Perú
                             </p>
                         </div>
                     </div>

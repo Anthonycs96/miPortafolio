@@ -1,7 +1,6 @@
 "use client"
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Trophy } from 'lucide-react'
 import ProjectCard from './ProjectCard'
 import DetailModal from './DetailModal'
 import { projects } from '../data/projects'
@@ -21,13 +20,11 @@ export default function Projects() {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-8"
                 >
-                    <span className="chapter-label"><Trophy size={12} />Capítulo III</span>
                     <h2 className="text-4xl md:text-5xl font-bold" style={{ color: 'var(--text)' }}>
-                        Las{' '}
-                        <span className="text-grad">Conquistas</span>
+                        Otros <span className="text-grad">proyectos</span>
                     </h2>
                     <p className="mt-4 text-base" style={{ color: 'var(--text-muted)' }}>
-                        Proyectos construidos en el camino — cada uno, una batalla ganada
+                        Prácticas y prototipos con código disponible en GitHub.
                     </p>
                 </motion.div>
 
@@ -44,19 +41,6 @@ export default function Projects() {
                         </motion.div>
                     ))}
                 </div>
-
-                {/* Nota de estado */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 }}
-                    className="mt-10 text-center"
-                >
-                    <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                        🔨 Más proyectos en construcción mientras avanzo en la jornada...
-                    </p>
-                </motion.div>
 
                 {selected && <DetailModal project={selected} onClose={() => setSelected(null)} />}
             </div>
