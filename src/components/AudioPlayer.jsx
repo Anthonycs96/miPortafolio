@@ -8,6 +8,8 @@ const adventure = { type: 'youtube', source: 'GDnS0ZUuljc' }
 const trackKey = 'portfolio-music-track'
 const previousTrackKey = 'portfolio-music-video'
 const volumeKey = 'portfolio-music-volume'
+const hoverDismissDelay = 350
+const touchDismissDelay = 5000
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/
 const audioExtension = /\.(mp3|m4a|aac|ogg|opus|wav|flac|weba)$/i
 const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com']
@@ -81,6 +83,7 @@ function getYouTubeApi() {
 
 export default function AudioPlayer() {
     const [panelOpen, setPanelOpen] = useState(false)
+    const [touched, setTouched] = useState(false)
     const [editing, setEditing] = useState(false)
     const [track, setTrack] = useState(adventure)
     const [volume, setVolume] = useState(30)
@@ -91,6 +94,7 @@ export default function AudioPlayer() {
     const [inputError, setInputError] = useState('')
     const [notice, setNotice] = useState('')
     const widget = useRef(null)
+    const panel = useRef(null)
     const trigger = useRef(null)
     const changeButton = useRef(null)
     const input = useRef(null)
@@ -99,8 +103,10 @@ export default function AudioPlayer() {
     const video = useRef(null)
     const wakeOnClick = useRef(true)
     const wantsPlayback = useRef(false)
+    const resumeWhenVisible = useRef(false)
     const currentTrack = useRef(adventure)
     const currentVolume = useRef(30)
+    const hoverTimer = useRef(null)
     const animationReduced = useReducedMotion()
     const isAdventure = track.type === adventure.type && track.source === adventure.source
 
@@ -178,7 +184,14 @@ export default function AudioPlayer() {
             play()
         }
         function visibilityChanged() {
-            if (document.hidden && currentTrack.current.type === 'youtube' && wantsPlayback.current) pause()
+            if (currentTrack.current.type !== 'youtube') return
+            if (document.hidden && wantsPlayback.current) {
+                resumeWhenVisible.current = true
+                pause()
+            } else if (!document.hidden && resumeWhenVisible.current) {
+                resumeWhenVisible.current = false
+                play()
+            }
         }
         window.addEventListener('click', firstClick)
         document.addEventListener('visibilitychange', visibilityChanged)
@@ -221,11 +234,18 @@ export default function AudioPlayer() {
                     onStateChange: ({ data, target }) => {
                         if (disposed) return
                         if (data === YT.PlayerState.PLAYING) {
-                            if (document.hidden) { pause(); return }
+                            if (document.hidden) {
+                                resumeWhenVisible.current = true
+                                pause()
+                                return
+                            }
                             wantsPlayback.current = true
                             setStatus('playing')
                         }
-                        if ([YT.PlayerState.PAUSED, YT.PlayerState.ENDED].includes(data)) {
+                        if (data === YT.PlayerState.ENDED && wantsPlayback.current && !document.hidden) {
+                            target.seekTo(0, true)
+                            target.playVideo()
+                        } else if ([YT.PlayerState.PAUSED, YT.PlayerState.ENDED].includes(data)) {
                             wantsPlayback.current = false
                             setStatus('paused')
                         }
@@ -261,14 +281,82 @@ export default function AudioPlayer() {
         if (editing) input.current?.focus()
     }, [editing])
 
-    function closePanel() {
+    const closePanel = useCallback((restoreFocus = false) => {
+        window.clearTimeout(hoverTimer.current)
         setPanelOpen(false)
         setEditing(false)
         setInputError('')
-        trigger.current?.focus()
+        if (restoreFocus) trigger.current?.focus()
+    }, [])
+
+    useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
+
+    useEffect(() => {
+        if (!panelOpen) return
+        const container = widget.current
+        let touchTimer
+
+        function closeOutside(event) {
+            if (!container.contains(event.target)) closePanel()
+        }
+
+        function scheduleTouchDismiss() {
+            window.clearTimeout(touchTimer)
+            if (!touched || editing) return
+            touchTimer = window.setTimeout(() => {
+                if (!panel.current?.contains(document.activeElement) || !document.activeElement.matches(':focus-visible')) {
+                    closePanel()
+                }
+            }, touchDismissDelay)
+        }
+
+        scheduleTouchDismiss()
+        container.addEventListener('pointerdown', scheduleTouchDismiss)
+        document.addEventListener('pointerdown', closeOutside)
+        return () => {
+            window.clearTimeout(touchTimer)
+            container.removeEventListener('pointerdown', scheduleTouchDismiss)
+            document.removeEventListener('pointerdown', closeOutside)
+        }
+    }, [closePanel, editing, panelOpen, touched])
+
+    function enterControls(event) {
+        if (event.pointerType !== 'mouse') return
+        window.clearTimeout(hoverTimer.current)
+        if (event.currentTarget === trigger.current) {
+            setTouched(false)
+            setPanelOpen(true)
+        }
+    }
+
+    function leaveControls(event) {
+        if (event.pointerType !== 'mouse' || editing) return
+        window.clearTimeout(hoverTimer.current)
+        hoverTimer.current = window.setTimeout(() => {
+            if (!panel.current?.contains(document.activeElement) || !document.activeElement.matches(':focus-visible')) {
+                closePanel()
+            }
+        }, hoverDismissDelay)
+    }
+
+    function activateControls(event) {
+        window.clearTimeout(hoverTimer.current)
+        if (event.nativeEvent.pointerType === 'mouse') {
+            setTouched(false)
+            setPanelOpen(true)
+        } else if (panelOpen) {
+            closePanel(true)
+        } else {
+            setTouched(event.detail !== 0)
+            setPanelOpen(true)
+            if (event.detail === 0) {
+                requestAnimationFrame(() => panel.current?.querySelector('.music-play')?.focus())
+            }
+        }
     }
 
     function selectTrack(next) {
+        resumeWhenVisible.current = false
         setInputError('')
         setNotice('')
         setEditing(false)
@@ -311,6 +399,7 @@ export default function AudioPlayer() {
     }
 
     function togglePlayback() {
+        resumeWhenVisible.current = false
         if (status === 'playing' || status === 'loading') pause()
         else {
             setNotice('')
@@ -324,15 +413,22 @@ export default function AudioPlayer() {
     const canPause = status === 'playing' || status === 'loading'
 
     return (
-        <div className="music-widget" ref={widget} onKeyDown={event => {
-            if (event.key === 'Escape' && panelOpen) closePanel()
-        }}>
+        <div
+            className="music-widget"
+            ref={widget}
+            onKeyDown={event => {
+                if (event.key === 'Escape' && panelOpen) closePanel(true)
+            }}
+            onBlur={event => {
+                if (panelOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closePanel()
+            }}
+        >
             <audio
                 ref={audio}
                 src={track.type === 'audio' ? track.source : undefined}
                 preload="none"
+                loop
                 onPlaying={() => { if (currentTrack.current.type === 'audio' && wantsPlayback.current) setStatus('playing') }}
-                onEnded={() => { if (currentTrack.current.type === 'audio') pause() }}
                 onError={() => { if (track.type === 'audio') fail(track) }}
             />
 
@@ -342,6 +438,9 @@ export default function AudioPlayer() {
                         id="music-panel"
                         className="music-panel"
                         aria-labelledby="music-heading"
+                        ref={panel}
+                        onPointerEnter={enterControls}
+                        onPointerLeave={leaveControls}
                         initial={animationReduced ? false : { opacity: 0, y: 8, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={animationReduced ? undefined : { opacity: 0, y: 6, scale: 0.98 }}
@@ -349,7 +448,7 @@ export default function AudioPlayer() {
                     >
                         <div className="music-heading">
                             <h2 id="music-heading">{isAdventure ? 'Música de aventura' : 'Tu música'}</h2>
-                            <button type="button" aria-label="Cerrar controles de música" onClick={closePanel}><X size={19} /></button>
+                            <button type="button" aria-label="Cerrar controles de música" onClick={() => closePanel(true)}><X size={19} /></button>
                         </div>
                         <div className="music-settings">
                             <button className="music-play" type="button" onClick={togglePlayback}>
@@ -366,6 +465,7 @@ export default function AudioPlayer() {
                             <button ref={changeButton} type="button" aria-expanded={editing} onClick={() => {
                                 setDraft('')
                                 setInputError('')
+                                window.clearTimeout(hoverTimer.current)
                                 setEditing(value => !value)
                             }}>Cambiar música</button>
                             <button type="button" disabled={isAdventure} onClick={() => selectTrack(adventure)}>Volver a aventura</button>
@@ -406,7 +506,9 @@ export default function AudioPlayer() {
                     aria-expanded={panelOpen}
                     aria-controls={panelOpen ? 'music-panel' : undefined}
                     data-playing={status === 'playing'}
-                    onClick={() => panelOpen ? closePanel() : setPanelOpen(true)}
+                    onPointerEnter={enterControls}
+                    onPointerLeave={leaveControls}
+                    onClick={activateControls}
                 >
                     <Music2 size={18} aria-hidden="true" />
                     {status === 'playing' && <span className="music-meter" aria-hidden="true"><i /><i /><i /></span>}
