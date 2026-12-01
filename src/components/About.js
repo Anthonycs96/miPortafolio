@@ -1,4 +1,7 @@
+'use client'
+
 import Image from 'next/image'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Briefcase, Code2, GraduationCap, Truck } from 'lucide-react'
 import journeyPhoto from '../../assets/imagen1.jpg'
 
@@ -33,20 +36,32 @@ const experience = [
 ]
 
 export default function About() {
+    const reduceMotion = useReducedMotion()
     return (
         <section id="about" className="story-section" aria-labelledby="story-title">
             <div className="folio-width story-grid">
-                <div>
+                <motion.div
+                    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.48 }}
+                >
                     <h2 id="story-title">De la operación<br /> al <span className="text-grad">software</span></h2>
                     <p className="story-intro">Durante un turno de transporte, confirmar una salida podía implicar revisar la programación, el GPS y los mensajes del equipo. Ese trabajo me dejó una pregunta que hoy guía lo que desarrollo: ¿cómo reunir la información para que la siguiente persona pueda actuar?</p>
                     <div className="story-image">
                         <Image src={journeyPhoto} alt="Anthony Carhuayalle" fill sizes="(max-width: 740px) 90vw, 440px" />
                     </div>
                     <a className="story-link" href="#movendi-go">Ver cómo funciona Movendi GO <ArrowUpRight size={15} aria-hidden="true" /></a>
-                </div>
+                </motion.div>
                 <ol className="story-timeline" aria-label="Trayectoria profesional">
-                    {experience.map(({ icon: Icon, title, text, period, context }) => (
-                        <li key={title}>
+                    {experience.map(({ icon: Icon, title, text, period, context }, index) => (
+                        <motion.li
+                            key={title}
+                            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.25 }}
+                            transition={{ duration: reduceMotion ? 0 : 0.42, delay: reduceMotion ? 0 : index * 0.055 }}
+                        >
                             <span className="story-icon"><Icon size={18} aria-hidden="true" /></span>
                             <div>
                                 {period && <p className="story-period">{period}</p>}
@@ -54,7 +69,7 @@ export default function About() {
                                 <p className="story-context">{context}</p>
                                 <p className="story-description">{text}</p>
                             </div>
-                        </li>
+                        </motion.li>
                     ))}
                 </ol>
             </div>
